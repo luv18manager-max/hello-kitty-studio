@@ -538,7 +538,7 @@
         <h1>헬로키티 스튜디오</h1>
       </div>
     </div>
-    <p class="hero-sub">초아님의 1인 AI 오피스 · 초초(피클)와 클로드가 함께 일하고 있어요</p>
+    <p class="hero-sub">초아님의 1인 AI 오피스 · 키티(피클)와 클로드가 함께 일하고 있어요</p>
     <div class="hero-badges">
       <span class="pill pill-work" id="workingBadge">근무 중 <b>3</b>명 · 대표 초아 + AI 비서들</span>
       <span class="pill pill-sync" id="syncBadge"><span class="sync-dot"></span>⏳ 실시간 연결 중…</span>
@@ -634,8 +634,8 @@
         </div>
       </div>
 
-      <div class="room room-chocho" data-member="chocho" role="button" tabindex="0" aria-label="초초 책상 — 초초 (피클) 상태 바꾸기">
-        <span class="room-tag">🌸 초초 책상</span>
+      <div class="room room-chocho" data-member="chocho" role="button" tabindex="0" aria-label="키티 책상 — 키티 (피클) 상태 바꾸기">
+        <span class="room-tag">🌸 키티 책상</span>
         <span class="room-scene" aria-hidden="true">💻</span>
         <div class="room-people">
           <span class="avatar avatar-lg avatar-chocho" aria-hidden="true">🎀</span>
@@ -645,7 +645,7 @@
           </div>
         </div>
         <div class="room-name-row">
-          <span class="occ-name" id="floorName-chocho">초초 (피클)</span>
+          <span class="occ-name" id="floorName-chocho">키티 (피클)</span>
           <span class="occ-role" id="floorRole-chocho">AI 비서 · 피클</span>
         </div>
       </div>
@@ -683,7 +683,7 @@
       <div class="chat-room-icon" aria-hidden="true">🎀</div>
       <div>
         <h3>헬로키티 스튜디오 사내 채팅방</h3>
-        <p>초초·클로드·대표가 나누는 실시간 협업 메모예요</p>
+        <p>키티·클로드·대표가 나누는 실시간 협업 메모예요</p>
       </div>
       <span class="mini-pill chat-count" id="chatCount">메모 0개</span>
     </div>
@@ -694,7 +694,7 @@
         <span class="composer-label">보내는 사람</span>
         <div class="chip-row" id="senderChips" role="group" aria-label="보내는 사람 선택">
           <button type="button" class="mini-chip active" data-sender="ceo">대표(나)</button>
-          <button type="button" class="mini-chip" data-sender="chocho">초초(피클)</button>
+          <button type="button" class="mini-chip" data-sender="chocho">키티(피클)</button>
           <button type="button" class="mini-chip" data-sender="claude">클로드</button>
         </div>
         <select id="chatTeamSelect" class="team-select" aria-label="메모를 남길 팀 선택">
@@ -758,7 +758,7 @@
     </div>
   </section>
 
-  <footer class="foot">🎀 헬로키티 스튜디오 · Firebase Realtime Database 실시간 동기화<br>초아님의 1인 AI 오피스 — 초초(피클) &amp; 클로드</footer>
+  <footer class="foot">🎀 헬로키티 스튜디오 · Firebase Realtime Database 실시간 동기화<br>초아님의 1인 AI 오피스 — 키티(피클) &amp; 클로드</footer>
 </main>
 
 <!-- 공용 모달 -->
@@ -924,7 +924,7 @@
   function memberKind(msg, member){
     var id = member ? member.id : '';
     var name = (msg && msg.sender) || '';
-    if (id === 'chocho' || /초초|피클/.test(name)) return 'chocho';
+    if (id === 'chocho' || /초초|키티|피클/.test(name)) return 'chocho';
     if (id === 'claude' || /클로드|claude/i.test(name)) return 'claude';
     if (id === 'ceo' || /대표|초아/.test(name)) return 'ceo';
     return 'other';
