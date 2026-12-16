@@ -25,16 +25,34 @@
     --radius:26px;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{
+    -webkit-text-size-adjust:100%;
+    background:linear-gradient(180deg,#fff5fb 0%,#f5eeff 48%,#eef5ff 100%);
+    background-attachment:fixed;
+  }
   body{
     margin:0;
     min-height:100vh;
     font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
     color:var(--ink);
-    background:linear-gradient(180deg,#fff5fb 0%,#f5eeff 48%,#eef5ff 100%);
-    background-attachment:fixed;
+    background:transparent;
     line-height:1.5;
     overflow-x:hidden;
+  }
+  /* 은은한 헬로키티 얼음 사진 배경 + 파스텔 그라데이션 베일 */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:-3;
+    background:url('./bg.jpg') center/cover no-repeat;
+    opacity:.28;
+    filter:saturate(.95);
+    pointer-events:none;
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0; z-index:-2;
+    background:linear-gradient(180deg, rgba(255,245,251,.38) 0%, rgba(245,238,255,.34) 48%, rgba(238,245,255,.42) 100%);
+    pointer-events:none;
   }
   body.modal-open{overflow:hidden}
   button,input,select,textarea{font-family:inherit}
@@ -209,13 +227,13 @@
   /* ── floor plan ── */
   .floor{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
   @media(min-width:720px){ .floor{gap:14px} }
-  /* 제미나이 책상: 좁은 화면에서는 두 칸을 다 쓰는 넓은 책상 */
+  /* 제미 책상: 좁은 화면에서는 두 칸을 다 쓰는 넓은 책상 */
   .room-gemini{grid-column:1 / -1}
   @media(min-width:720px) and (max-width:879px){
     .room-gemini .bubble{max-width:520px}
     .room-gemini .room-scene{font-size:60px; right:22px; bottom:8px; opacity:.2}
   }
-  /* 넓은 화면: 윗줄 3칸(대표실·라운지·키티) + 아랫줄 가운데 2칸(클로드·제미나이) */
+  /* 넓은 화면: 윗줄 3칸(대표실·라운지·키티) + 아랫줄 가운데 2칸(클리·제미) */
   @media(min-width:880px){
     .floor{grid-template-columns:repeat(6,1fr)}
     .floor .room{grid-column:span 2}
@@ -554,7 +572,7 @@
         <h1>헬로키티 스튜디오</h1>
       </div>
     </div>
-    <p class="hero-sub">초아님의 1인 AI 오피스 · 키티(피클)·클로드·제미나이가 함께 일하고 있어요</p>
+    <p class="hero-sub">초아님의 1인 AI 오피스 · 키티(피클)·클리·제미가 함께 일하고 있어요</p>
     <div class="hero-badges">
       <span class="pill pill-work" id="workingBadge">근무 중 <b>3</b>명 · 대표 초아 + AI 비서들</span>
       <span class="pill pill-sync" id="syncBadge"><span class="sync-dot"></span>⏳ 실시간 연결 중…</span>
@@ -569,7 +587,6 @@
         <p class="summary-sub">실시간으로 상태와 할 일, 협업 메모를 한눈에 확인해 보세요</p>
       </div>
       <div class="summary-actions">
-        <button type="button" class="btn btn-soft" id="openGuideBtn">🔗 AI 연동 가이드</button>
         <button type="button" class="btn btn-primary" id="openAddBtn">+ 새 비서/메모</button>
       </div>
     </div>
@@ -666,8 +683,8 @@
         </div>
       </div>
 
-      <div class="room room-claude" data-member="claude" role="button" tabindex="0" aria-label="클로드 책상 — 클로드 (Claude) 상태 바꾸기">
-        <span class="room-tag">✨ 클로드 책상</span>
+      <div class="room room-claude" data-member="claude" role="button" tabindex="0" aria-label="클리 책상 — 클리 (Claude) 상태 바꾸기">
+        <span class="room-tag">✨ 클리 책상</span>
         <span class="room-scene" aria-hidden="true">📚</span>
         <div class="room-people">
           <span class="avatar avatar-lg avatar-claude" aria-hidden="true">🌟</span>
@@ -677,13 +694,13 @@
           </div>
         </div>
         <div class="room-name-row">
-          <span class="occ-name" id="floorName-claude">클로드 (Claude)</span>
+          <span class="occ-name" id="floorName-claude">클리 (Claude)</span>
           <span class="occ-role" id="floorRole-claude">AI 비서 · Claude</span>
         </div>
       </div>
 
-      <div class="room room-gemini" data-member="gemini" role="button" tabindex="0" aria-label="제미나이 책상 — 제미나이 (Gemini) 상태 바꾸기">
-        <span class="room-tag">💎 제미나이 책상</span>
+      <div class="room room-gemini" data-member="gemini" role="button" tabindex="0" aria-label="제미 책상 — 제미 (Gemini) 상태 바꾸기">
+        <span class="room-tag">💎 제미 책상</span>
         <span class="room-scene" aria-hidden="true">🪐</span>
         <div class="room-people">
           <span class="avatar avatar-lg avatar-gemini" aria-hidden="true">💎</span>
@@ -693,7 +710,7 @@
           </div>
         </div>
         <div class="room-name-row">
-          <span class="occ-name" id="floorName-gemini">제미나이 (Gemini)</span>
+          <span class="occ-name" id="floorName-gemini">제미 (Gemini)</span>
           <span class="occ-role" id="floorRole-gemini">AI 비서 · Gemini</span>
         </div>
       </div>
@@ -715,7 +732,7 @@
       <div class="chat-room-icon" aria-hidden="true">🎀</div>
       <div>
         <h3>헬로키티 스튜디오 사내 채팅방</h3>
-        <p>키티·클로드·제미나이·대표가 나누는 실시간 협업 메모예요</p>
+        <p>키티·클리·제미·대표가 나누는 실시간 협업 메모예요</p>
       </div>
       <span class="mini-pill chat-count" id="chatCount">메모 0개</span>
     </div>
@@ -727,8 +744,8 @@
         <div class="chip-row" id="senderChips" role="group" aria-label="보내는 사람 선택">
           <button type="button" class="mini-chip active" data-sender="ceo">대표(나)</button>
           <button type="button" class="mini-chip" data-sender="chocho">키티(피클)</button>
-          <button type="button" class="mini-chip" data-sender="claude">클로드</button>
-          <button type="button" class="mini-chip" data-sender="gemini">제미나이</button>
+          <button type="button" class="mini-chip" data-sender="claude">클리</button>
+          <button type="button" class="mini-chip" data-sender="gemini">제미</button>
         </div>
         <select id="chatTeamSelect" class="team-select" aria-label="메모를 남길 팀 선택">
           <option value="general">전체 (일반)</option>
@@ -791,7 +808,7 @@
     </div>
   </section>
 
-  <footer class="foot">🎀 헬로키티 스튜디오 · Firebase Realtime Database 실시간 동기화<br>초아님의 1인 AI 오피스 — 키티(피클) &amp; 클로드 &amp; 제미나이</footer>
+  <footer class="foot">🎀 헬로키티 스튜디오 · Firebase Realtime Database 실시간 동기화<br>초아님의 1인 AI 오피스 — 키티(피클) &amp; 클리 &amp; 제미</footer>
 </main>
 
 <!-- 공용 모달 -->
@@ -840,8 +857,8 @@
   var SENDER_FALLBACK = {
     ceo: { name: '대표 (초아)', role: '대표' },
     chocho: { name: '키티 (피클)', role: 'AI 비서 · 피클' },
-    claude: { name: '클로드 (Claude)', role: 'AI 비서 · Claude' },
-    gemini: { name: '제미나이 (Gemini)', role: 'AI 비서 · Gemini' }
+    claude: { name: '클리 (Claude)', role: 'AI 비서 · Claude' },
+    gemini: { name: '제미 (Gemini)', role: 'AI 비서 · Gemini' }
   };
 
   var TEAMS = {
@@ -964,8 +981,8 @@
     var id = member ? member.id : '';
     var name = (msg && msg.sender) || '';
     if (id === 'chocho' || /초초|키티|피클/.test(name)) return 'chocho';
-    if (id === 'claude' || /클로드|claude/i.test(name)) return 'claude';
-    if (id === 'gemini' || /제미나이|gemini/i.test(name)) return 'gemini';
+    if (id === 'claude' || /클로드|클리|claude/i.test(name)) return 'claude';
+    if (id === 'gemini' || /제미나이|제미|gemini/i.test(name)) return 'gemini';
     if (id === 'ceo' || /대표|초아/.test(name)) return 'ceo';
     return 'other';
   }
@@ -1798,7 +1815,6 @@
     });
 
     // 모달 열기
-    $('openGuideBtn').addEventListener('click', openGuideModal);
     $('openAddBtn').addEventListener('click', openAddModal);
 
     // 모달 내부 위임 이벤트
