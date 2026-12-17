@@ -359,6 +359,33 @@
   .composer-form input::placeholder{color:#b9a9c6}
   .composer-form .btn{padding:11px 19px; font-size:13px}
 
+  /* ── 지난 메모 접이식 그룹 ── */
+  .memo-group{display:flex; flex-direction:column; gap:13px}
+  .memo-group.notes-group{gap:9px}
+  .past-toggle{
+    width:100%; display:flex; align-items:center; gap:8px;
+    padding:10px 13px; border-radius:15px;
+    border:1.5px dashed #f2c6df;
+    background:linear-gradient(135deg,#fff7fc 0%,#faf3ff 100%);
+    color:#b0457e; font-size:12.5px; font-weight:800; text-align:left; line-height:1.3;
+    transition:transform .15s, box-shadow .15s, border-color .15s;
+    box-shadow:0 3px 10px rgba(200,120,170,.09);
+  }
+  .past-toggle:hover{border-color:#e89ec8; color:#cc2f80; box-shadow:0 5px 14px rgba(200,120,170,.16)}
+  .past-toggle:active{transform:translateY(1px)}
+  .past-ico{font-size:14px; flex:0 0 auto}
+  .past-label{flex:0 0 auto}
+  .past-meta{
+    margin-left:auto; font-size:10.5px; font-weight:800; color:#a8769b;
+    background:#fff; border:1px solid #f4dcec; border-radius:999px; padding:3px 9px; white-space:nowrap;
+  }
+  .past-chev{font-size:10px; color:#c79bb9; transition:transform .2s; flex:0 0 auto}
+  .past-toggle[aria-expanded="true"]{border-style:solid; border-color:#efb9d8; color:#cc2f80}
+  .past-toggle[aria-expanded="true"] .past-chev{transform:rotate(180deg)}
+  .past-group{display:none; border-top:1px dashed #f0dcf0; padding-top:12px; margin-top:1px}
+  .past-group.open{display:flex; flex-direction:column; gap:13px}
+  .past-group.notes.open{gap:9px}
+
   /* ── team board ── */
   .team-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
   .team-icon{
@@ -846,6 +873,7 @@
     tab: 'chat',
     teamId: 'ceo',
     sender: 'ceo',
+    pastOpen: {},
     connected: null,
     dataLoaded: false,
     error: false
@@ -1120,18 +1148,79 @@
     }
   }
 
-  function renderChat(){
-    var list = $('chatList');
-    if (!list) return;
-    var msgs = sortedMessages();
-    var countEl = $('chatCount');
-    if (countEl) countEl.textContent = '메모 ' + msgs.length + '개';
-
-    if (!msgs.length) {
-      list.innerHTML = '<div class="empty-state"><span class="big">🎀</span>아직 나눈 메모가 없어요.<br>첫 메모를 남겨 스튜디오를 시작해 보세요!</div>';
-      return;
+  /* ─────────────────────────────────────────────
+     지난 메모 접이식 그룹
+     ───────────────────────────────────────────── */
+  function splitMemos(msgs){
+    var tKey = todayKey();
+    var rows = msgs.map(function(m){
+      var ms = toMs(m.timestamp);
+      return { m: m, ms: ms, key: ms ? kstDayKey(ms) : tKey };
+    });
+    var hasToday = false;
+    rows.forEach(function(r){ if (r.key === tKey) hasToday = true; });
+    var curKey = tKey;
+    if (!hasToday && rows.length) {
+      curKey = rows[0].key;
+      rows.forEach(function(r){ if (r.key > curKey) curKey = r.key; });
     }
+    return {
+      current: rows.filter(function(r){ return r.key === curKey; }).map(function(r){ return r.m; }),
+      past: rows.filter(function(r){ return r.key !== curKey; }).map(function(r){ return r.m; })
+    };
+  }
 
+  function shortDayLabel(ms){
+    var d = new Date(ms + KST_OFFSET);
+    var y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, da = d.getUTCDate();
+    var cy = new Date(Date.now() + KST_OFFSET).getUTCFullYear();
+    return (y === cy ? '' : String(y).slice(2) + '.') + mo + '/' + da;
+  }
+
+  function memoRangeLabel(msgs){
+    var first = null, last = null;
+    msgs.forEach(function(m){
+      var ms = toMs(m.timestamp);
+      if (!ms) return;
+      if (first == null) first = ms;
+      last = ms;
+    });
+    if (first == null) return '날짜 미정';
+    if (kstDayKey(first) === kstDayKey(last)) return shortDayLabel(first);
+    return shortDayLabel(first) + '~' + shortDayLabel(last);
+  }
+
+  function pastDomKey(key){ return String(key).replace(/[^a-zA-Z0-9_-]/g, '-'); }
+
+  function pastToggleHtml(key, msgs, baseLabel){
+    var open = !!state.pastOpen[key];
+    return '<button type="button" class="past-toggle" data-past-toggle="' + esc(key) + '" data-label="' + esc(baseLabel) + '"' +
+      ' aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="pastGroup-' + esc(pastDomKey(key)) + '">' +
+      '<span class="past-ico" aria-hidden="true">📁</span>' +
+      '<span class="past-label">' + esc(baseLabel) + (open ? ' 접기' : ' 보기') + '</span>' +
+      '<span class="past-meta">' + esc(memoRangeLabel(msgs)) + ' · ' + msgs.length + '건</span>' +
+      '<span class="past-chev" aria-hidden="true">▾</span>' +
+    '</button>';
+  }
+
+  function pastGroupHtml(key, innerHtml, extraCls){
+    return '<div class="past-group' + (extraCls ? ' ' + extraCls : '') + (state.pastOpen[key] ? ' open' : '') + '"' +
+      ' id="pastGroup-' + esc(pastDomKey(key)) + '">' + innerHtml + '</div>';
+  }
+
+  function togglePastGroup(btn){
+    var key = btn.getAttribute('data-past-toggle');
+    if (!key) return;
+    var open = !state.pastOpen[key];
+    state.pastOpen[key] = open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var group = $(btn.getAttribute('aria-controls'));
+    if (group) group.classList.toggle('open', open);
+    var label = btn.querySelector('.past-label');
+    if (label) label.textContent = (btn.getAttribute('data-label') || '지난 메모') + (open ? ' 접기' : ' 보기');
+  }
+
+  function memoListHtml(msgs){
     var html = '';
     var lastDay = null;
     msgs.forEach(function(m){
@@ -1159,6 +1248,54 @@
         '</div>' +
       '</div>';
     });
+    return html;
+  }
+
+  function noteListHtml(msgs){
+    var html = '';
+    var lastDay = null;
+    msgs.forEach(function(m){
+      var info = senderInfo(m);
+      var ms = toMs(m.timestamp);
+      var key = ms ? kstDayKey(ms) : null;
+      if (key && key !== lastDay) {
+        html += '<div class="day-divider"><span>' + esc(dateDividerLabel(ms)) + '</span></div>';
+        lastDay = key;
+      }
+      html += '<div class="note-item">' +
+        '<span class="avatar avatar-sm ' + info.avatarCls + '" aria-hidden="true">' + esc(info.emoji) + '</span>' +
+        '<div class="note-body">' +
+          '<div class="note-meta"><b>' + esc(info.name) + '</b><span>' + esc(ms ? formatTime(ms) : '방금') + '</span></div>' +
+          '<p>' + esc(m.text) + '</p>' +
+        '</div>' +
+      '</div>';
+    });
+    return html;
+  }
+
+  function renderChat(){
+    var list = $('chatList');
+    if (!list) return;
+    var msgs = sortedMessages();
+    var parts = splitMemos(msgs);
+    var countEl = $('chatCount');
+    if (countEl) {
+      countEl.textContent = parts.past.length
+        ? '메모 ' + parts.current.length + '개 · 지난 ' + parts.past.length + '개'
+        : '메모 ' + msgs.length + '개';
+    }
+
+    if (!msgs.length) {
+      list.innerHTML = '<div class="empty-state"><span class="big">🎀</span>아직 나눈 메모가 없어요.<br>첫 메모를 남겨 스튜디오를 시작해 보세요!</div>';
+      return;
+    }
+
+    var html = '';
+    if (parts.past.length) {
+      html += pastToggleHtml('chat', parts.past, '지난 메모');
+      html += pastGroupHtml('chat', memoListHtml(parts.past), '');
+    }
+    html += '<div class="memo-group" id="chatCurrent">' + memoListHtml(parts.current) + '</div>';
     list.innerHTML = html;
   }
 
@@ -1203,24 +1340,26 @@
     }
 
     var notes = sortedMessages().filter(function(m){ return m.team === team.id; });
+    var noteParts = splitMemos(notes);
     var noteCountEl = $('teamNoteCount');
-    if (noteCountEl) noteCountEl.textContent = notes.length + '개';
+    if (noteCountEl) {
+      noteCountEl.textContent = noteParts.past.length
+        ? noteParts.current.length + '개 · 지난 ' + noteParts.past.length + '개'
+        : notes.length + '개';
+    }
     var notesEl = $('teamNotes');
     if (notesEl) {
       if (!notes.length) {
         notesEl.innerHTML = '<div class="empty-state"><span class="big">💌</span>이 팀에 남겨진 메모가 아직 없어요.<br>사내 채팅방에서 이 팀을 골라 메모를 남겨 보세요.</div>';
       } else {
-        notesEl.innerHTML = notes.map(function(m){
-          var info = senderInfo(m);
-          var ms = toMs(m.timestamp);
-          return '<div class="note-item">' +
-            '<span class="avatar avatar-sm ' + info.avatarCls + '" aria-hidden="true">' + esc(info.emoji) + '</span>' +
-            '<div class="note-body">' +
-              '<div class="note-meta"><b>' + esc(info.name) + '</b><span>' + esc(ms ? formatTime(ms) : '방금') + '</span></div>' +
-              '<p>' + esc(m.text) + '</p>' +
-            '</div>' +
-          '</div>';
-        }).join('');
+        var notesKey = 'notes-' + team.id;
+        var notesHtml = '';
+        if (noteParts.past.length) {
+          notesHtml += pastToggleHtml(notesKey, noteParts.past, '지난 메모');
+          notesHtml += pastGroupHtml(notesKey, noteListHtml(noteParts.past), 'notes');
+        }
+        notesHtml += '<div class="memo-group notes-group">' + noteListHtml(noteParts.current) + '</div>';
+        notesEl.innerHTML = notesHtml;
       }
     }
   }
@@ -1384,7 +1523,8 @@
       toast('메모를 올렸어요 🎀');
       setTimeout(function(){
         var list = $('chatList');
-        if (list && list.lastElementChild) list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        var nodes = list ? list.querySelectorAll('.msg') : [];
+        if (nodes.length) nodes[nodes.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 120);
     }).catch(function(err){
       toast('메모 올리기에 실패했어요: ' + (err && err.message ? err.message : err));
@@ -1743,6 +1883,12 @@
     });
 
     $('chatForm').addEventListener('submit', handleChatSubmit);
+
+    // 지난 메모 접이식 토글 (사내 채팅방 / 팀 보드 공통)
+    document.addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('[data-past-toggle]') : null;
+      if (btn) togglePastGroup(btn);
+    });
 
     // 팀 보드: 할 일 추가 / 상태 순환 / 삭제
     $('addTaskForm').addEventListener('submit', handleAddTaskSubmit);
